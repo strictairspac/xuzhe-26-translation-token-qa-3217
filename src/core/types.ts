@@ -16,4 +16,40 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type PackageEntry = { id: string; target: string }
+export type DispatchPackage = {
+  kind: 'translation-dispatch'
+  packageId: string
+  at: string
+  entries: PackageEntry[]
+  baseline?: PackageEntry[]
+}
+export type ReturnPackage = {
+  kind: 'translation-return'
+  packageId: string
+  dispatchedAt?: string
+  at?: string
+  entries: PackageEntry[]
+  baseline?: PackageEntry[]
+}
+export type DispatchRecord = { packageId: string; at: string; entryCount: number; baseline: PackageEntry[] }
+export type ImportStatus = 'merged' | 'conflict' | 'slot-mismatch' | 'skipped'
+export type ImportEntry = { id: string; status: ImportStatus; detail: string }
+export type ImportSession = {
+  packageId: string
+  at: string
+  done: ImportEntry[]
+  pending: PackageEntry[]
+  parsedAt: string
+  baseline: PackageEntry[]
+  error?: string
+}
+export type State = {
+  items: Item[]
+  runs: Snapshot[]
+  handoffs: Handoff[]
+  role: Role
+  dispatches: DispatchRecord[]
+  importSession?: ImportSession
+}
